@@ -2,8 +2,16 @@ from nltk.tokenize import word_tokenize, sent_tokenize
 import pickle
 import spacy
 import numpy as np
+from nltk.stem import WordNetLemmatizer
+from nltk.corpus import stopwords
+from nltk import pos_tag
+import string
 
+eng_stopwords = stopwords.words('english')
+lemmatizer = WordNetLemmatizer()
+punctuation = string.punctuation
 classifierMaturity = None
+
 try:
     with open("maturity_classifier.pkl", "rb") as file:
         classifierMaturity = pickle.load(file)
@@ -30,6 +38,34 @@ try:
         vectorizerEmotion = pickle.load(file)
 except FileNotFoundError:
     pass
+
+def get_tag(tag):
+    if tag.startswith('j'):
+        return 'a'
+    elif tag.startswith('v'):
+        return 'v'
+    elif tag.startswith('r'):
+        return 'r'
+    else:
+        return 'n'
+
+def lemmatization(word_list):
+    tagged_list = pos_tag(word_list)
+    lemmatized = []
+    for word, tag in tagged_list:
+        tag = tag.lower()
+        tag = get_tag(tag)
+        lemmatized.append(lemmatizer.lemmatize(word, tag))
+    lemmatized = ' '.join(lemmatized)
+    return lemmatized
+
+def preprocess(sentence):
+    sentence = sentence.lower()
+    word_list = word_tokenize(sentence)
+    remove_stopwords = [word for word in word_list if word not in eng_stopwords]
+    remove_punct = [word for word in remove_stopwords if word not in punctuation]
+    remove_symbols = [word for word in remove_punct if word.isalpha()]
+    return lemmatization(remove_symbols)
 
 def tokenize(doc):
     sentences_list = []
@@ -60,6 +96,7 @@ def predictMaturity(sentences):
     global vectorizerMaturity
     predictions = []
     for sentence in sentences:
+        sentence = preprocess(sentence)
         sentence_vector = vectorizerMaturity.transform([sentence])
         prediction = classifierMaturity.predict(sentence_vector)
         predictions.append(prediction[0])
@@ -69,6 +106,7 @@ def predictEmotion(sentences):
     global vectorizerEmotion
     predictions = []
     for sentence in sentences:
+        sentence = preprocess(sentence)
         sentence_vector = vectorizerEmotion.transform([sentence])
         prediction = classifierEmotion.predict(sentence_vector)
         predictions.append(prediction[0])
@@ -90,18 +128,21 @@ def processDocument(doc):
     positiveVibes = []
     negativeVibes = []
     for prediction in emotionPredictions:
-        if prediction == "joy" or  prediction == "trust":
+        if prediction == "joy":
             positiveVibes.append(prediction)
         else:
             negativeVibes.append(prediction)
 
     vibe = None
-    if len(positiveVibes) > len(negativeVibes):
+    positiveVibesCount = len(positiveVibes)
+    negativeVibesCount = len(negativeVibes)
+    margin = (positiveVibesCount + negativeVibesCount) * 30
+    if len(positiveVibes) - len(negativeVibes) > margin:
         vibe = "Positive"
-    elif len(positiveVibes) == len(negativeVibes):
-        vibe = "Neutral"
-    else:
+    elif len(negativeVibes) - len(positiveVibes) > margin:
         vibe = "Negative"
+    else:
+        vibe = "Neutral"
 
     mature_list = []
     teen_list = []

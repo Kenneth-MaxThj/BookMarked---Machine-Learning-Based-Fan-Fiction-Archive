@@ -3,33 +3,34 @@
 {% block content %}
 
 <div class="container">
-    <form action="/create" method="POST">
-        <label for="" class="form-label">Title</label>
-        <input type="text" name="title" id="title" required class="form-control">
-        <input type="number" name="word_count" id="word_count" value="{{word_count if word_count}}" class="visually-hidden">
-        <br>
-        <label for="" class="form-label">Maturity</label>
-        <input type="text" name="maturity" id="maturity" class="form-control" value="{{maturity_level if maturity_level}}">
-        <br>
-        <label for="" class="form-label">Characters</label>
-        <textarea name="characters" id="characters" required class="form-control">{% if characters %}{% for character in characters %}{{ character }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</textarea>
-        <br>
-        <label for="" class="form-label">Vibes</label>
-        <input name="vibe" id="vibe" required class="form-control" value="{{vibe if vibe}}">
-        <br>
-        <label for="" class="form-label">Description</label>
-        <textarea name="description" id="description" required class="form-control"></textarea>
-        <br>
-        {% if document %}
+    {% if document %}
+        <form action="/create" method="POST">
+            <label for="" class="form-label">Title</label>
+            <input type="text" name="title" id="title" required class="form-control">
+            <input type="number" name="word_count" id="word_count" value="{{word_count if word_count}}" class="visually-hidden">
+            <br>
+            <label for="" class="form-label">Maturity</label>
+            <input type="text" name="maturity" id="maturity" class="form-control" value="{{maturity_level if maturity_level}}">
+            <br>
+            <label for="" class="form-label">Characters</label>
+            <textarea name="characters" id="characters" required class="form-control">{% if characters %}{% for character in characters %}{{ character }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</textarea>
+            <br>
+            <label for="" class="form-label">Vibes</label>
+            <input name="vibe" id="vibe" required class="form-control" value="{{vibe if vibe}}">
+            <br>
+            <label for="" class="form-label">Description</label>
+            <textarea name="description" id="description" required class="form-control"></textarea>
+            <br>
             <div>
                 <label for="" class="form-label">Content</label>
                 <textarea name="content" id="content" required class="form-control" style="height: 800px">{{ document }}</textarea>
                 <br>
             </div>
-        {% endif %}
-        <button type="submit" class="mt-3 btn btn-success">Submit</button>
-    </form>
+            <button type="submit" class="mt-3 btn btn-success">Submit</button>
+        </form>
+    {% endif %}
     {% if not document %}
+    <h3>Submit your story here!</h3>
     <form action="/process" method="POST" class="mt-3">
         <label for="" class="form-label">Content</label>
         <textarea name="content" id="content" required class="form-control" style="height: 800px"></textarea>
