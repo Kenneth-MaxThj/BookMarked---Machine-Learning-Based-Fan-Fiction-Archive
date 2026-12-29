@@ -136,7 +136,8 @@ def processDocument(doc):
     vibe = None
     positiveVibesCount = len(positiveVibes)
     negativeVibesCount = len(negativeVibes)
-    margin = (positiveVibesCount + negativeVibesCount) * 30
+    margin = (positiveVibesCount + negativeVibesCount) * 0.3
+    print(positiveVibesCount, negativeVibesCount, margin)
     if len(positiveVibes) - len(negativeVibes) > margin:
         vibe = "Positive"
     elif len(negativeVibes) - len(positiveVibes) > margin:
